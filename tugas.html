@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan Tugas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e1e2f, #2d2d44);
+      color: #f3f3f3;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #c9a7ff;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      background-color: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 15px;
+      width: 500px;
+      max-width: 90%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .input-container input {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background-color: rgba(255,255,255,0.1);
+      color: #f3f3f3;
+    }
+
+    .input-container input::placeholder {
+      color: #aaa;
+    }
+
+    .input-container button {
+      padding: 10px;
+      background: linear-gradient(135deg, #8a5cff, #5f27cd);
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .input-container button:hover {
+      background: linear-gradient(135deg, #5f27cd, #341f97);
+    }
+
+    .filter-container {
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-container select {
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      background-color: rgba(255,255,255,0.1);
+      color: #f3f3f3;
+    }
+
+    .mata-kuliah-group {
+      width: 90%;
+      max-width: 800px;
+      margin-bottom: 30px;
+      background-color: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      margin-left: auto;
+      margin-right: auto;
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0;transform:translateY(10px);}
+      to {opacity:1;transform:translateY(0);}
+    }
+
+    .mata-kuliah-title {
+      background-color: rgba(138,92,255,0.2);
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #c9a7ff;
+      text-align: center;
+    }
+
+    .add-task-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 15px;
+      justify-content: center;
+      background-color: rgba(255,255,255,0.03);
+    }
+
+    .add-task-container input {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      background-color: rgba(255,255,255,0.1);
+      color: #f3f3f3;
+      min-width: 150px;
+    }
+
+    .add-task-container button {
+      padding: 8px 15px;
+      background: linear-gradient(135deg, #8a5cff, #5f27cd);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 95%;
+      margin: 0 auto 15px auto;
+    }
+
+    th, td {
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: rgba(255,255,255,0.05);
+      color: #c9a7ff;
+    }
+
+    .completed td {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    .delete-btn {
+      background-color: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .delete-btn:hover {
+      background-color: #e60000;
+    }
+
+    input[type="checkbox"] {
+      transform: scale(1.3);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Catatan Tugas</h1>
+
+  <div class="input-container">
+    <input type="text" id="mataKuliahInput" placeholder="Nama Mata Kuliah">
+    <button onclick="addMataKuliah()">Tambah Mata Kuliah</button>
+  </div>
+
+  <div class="filter-container">
+    <label for="filter">Tampilkan: </label>
+    <select id="filter" onchange="renderTasks()">
+      <option value="all">Semua</option>
+      <option value="completed">Selesai</option>
+      <option value="pending">Belum Selesai</option>
+    </select>
+  </div>
+
+  <div id="taskContainer"></div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let mataKuliahs = JSON.parse(localStorage.getItem('mataKuliahs')) || [];
+    renderTasks();
+
+    function addMataKuliah() {
+      const mk = document.getElementById("mataKuliahInput").value.trim();
+      if (mk === "") return;
+      if (!mataKuliahs.includes(mk)) mataKuliahs.push(mk);
+      saveAll();
+      renderTasks();
+      document.getElementById("mataKuliahInput").value = "";
+    }
+
+    function addTask(mk) {
+      const materiInput = document.getElementById("materiInput_" + mk);
+      const deadlineInput = document.getElementById("deadlineInput_" + mk);
+      const materi = materiInput.value.trim();
+      const deadline = deadlineInput.value;
+      if (materi === "" || deadline === "") return;
+      const task = {
+        id: Date.now(),
+        mataKuliah: mk,
+        materi,
+        deadline,
+        completed: false
+      };
+      tasks.push(task);
+      saveAll();
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(task => 
+        task.id === id ? {...task, completed: !task.completed} : task
+      );
+      saveAll();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      saveAll();
+      renderTasks();
+    }
+
+    function saveAll() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      localStorage.setItem('mataKuliahs', JSON.stringify(mataKuliahs));
+    }
+
+    function renderTasks() {
+      const filter = document.getElementById("filter").value;
+      const container = document.getElementById("taskContainer");
+      container.innerHTML = "";
+
+      let filteredTasks = tasks;
+      if (filter === "completed") {
+        filteredTasks = tasks.filter(t => t.completed);
+      } else if (filter === "pending") {
+        filteredTasks = tasks.filter(t => !t.completed);
+      }
+
+      mataKuliahs.forEach(mk => {
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "mata-kuliah-group";
+        groupDiv.innerHTML = `<div class="mata-kuliah-title">${mk}</div>`;
+
+        // form tambah tugas
+        const addDiv = document.createElement("div");
+        addDiv.className = "add-task-container";
+        addDiv.innerHTML = `
+          <input type="text" id="materiInput_${mk}" placeholder="Materi Tugas untuk ${mk}">
+          <input type="date" id="deadlineInput_${mk}">
+          <button onclick="addTask('${mk}')">Tambah</button>
+        `;
+        groupDiv.appendChild(addDiv);
+
+        const table = document.createElement("table");
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Materi Tugas</th>
+              <th>Deadline</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector("tbody");
+        let mkTasks = filteredTasks.filter(t => t.mataKuliah === mk);
+        mkTasks.forEach((task, index) => {
+          const row = document.createElement("tr");
+          if (task.completed) row.className = "completed";
+          row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${task.materi}</td>
+            <td>${task.deadline}</td>
+            <td>
+              <input type="checkbox" ${task.completed ? "checked" : ""} onchange="toggleTask(${task.id})">
+            </td>
+            <td>
+              <button class="delete-btn" onclick="deleteTask(${task.id})">Hapus</button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        groupDiv.appendChild(table);
+        container.appendChild(groupDiv);
+      });
+    }
+  </script>
+</body>
+</html>
